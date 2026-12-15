@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1012">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%23a73a26'/%3E%3Crect x='5' y='5' width='54' height='54' rx='3' fill='none' stroke='%23f4d7a6' stroke-width='1.5' opacity='.65'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='serif' font-size='36' font-weight='700' fill='%23f8ead2'%3E泉%3C/text%3E%3C/svg%3E">
+<title>刺桐潮生 · 宋元泉州港数字复原与沉浸式游览</title>
+<meta name="description" content="刺桐潮生：宋元泉州港（Zayton）数字复原。Blender 电影级渲染与浏览器内沉浸式 3D 港湾游览，附历史介绍、复原说明与影像。">
+<style>/*__CSS__*/</style>
+</head>
+<body>
+
+<nav class="topnav" id="topnav">
+  <a class="brand" href="#landing" aria-label="回到首页">
+    <span class="seal" aria-hidden="true">刺<br>桐</span>
+    <span class="brand-text">刺桐潮生<small>ZAYTON · 1277</small></span>
+  </a>
+  <div class="navlinks">
+    <a href="#harbour">港</a>
+    <a href="#junk">舶</a>
+    <a href="#city">城</a>
+    <a href="#reconstruction">复原</a>
+    <a href="#stills">影像</a>
+  </div>
+  <button class="nav-enter" data-enter-tour="0">进入港湾</button>
+</nav>
+
+<!-- ============================ LANDING ============================ -->
+<div id="app">
+  <header id="landing" class="landing" style="--hero:url('{{ASSET:hero}}')">
+    <div class="hero-bg"></div>
+    <div class="hero-shade"></div>
+
+    <div class="hero-content">
+      <p class="eyebrow"><span></span>宋元泉州港 · 数字复原与沉浸式游览</p>
+      <h1 class="hero-title">刺桐<span>潮生</span><i class="title-seal">泉</i></h1>
+      <p class="hero-en">TIDES OF ZAYTON <em>/</em> QUANZHOU HARBOUR</p>
+      <p class="hero-lead">暮色落在晋江入海口，三桅泉舶的灯火与双塔的影子一同沉入潮声。走进十三世纪的刺桐港，看一座港口如何连接中国与世界。</p>
+      <div class="hero-actions">
+        <button class="btn primary" data-enter-tour="0">
+          <span>进入沉浸式港湾</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+        </button>
+        <a class="btn ghost" href="#harbour">翻阅港口志</a>
+      </div>
+    </div>
+
+    <div class="hero-vertical">宋元泉州港数字复原 · 沉浸式游览</div>
+    <div class="hero-meta">
+      <span>ZAYTON · QUANZHOU</span>
+      <span>13TH CENTURY · GOLDEN HOUR</span>
+      <span>BLENDER CYCLES · WEBGL</span>
+    </div>
+    <a class="scroll-cue" href="#harbour" aria-label="向下阅读">
+      <span>向下翻阅</span><i></i>
+    </a>
+  </header>
+
+  <!-- ============================ INTRO ============================ -->
+  <main>
+    <section class="fact-strip" aria-label="关键数字">
+      <div class="fact reveal"><b>1087</b><span>北宋元祐二年<br>泉州设市舶司</span></div>
+      <div class="fact reveal"><b>24.2<small>m</small></b><span>后渚宋船残长<br>1974 年发掘</span></div>
+      <div class="fact reveal"><b>13<small>舱</small></b><span>12 道隔舱板<br>水密隔舱</span></div>
+      <div class="fact reveal"><b>22<small>处</small></b><span>世界遗产点<br>2021 年列入名录</span></div>
+      <div class="fact reveal"><b>1,453,613</b><span>三角面 · {{STAT_TRIS}}<br>Blender 工程资产</span></div>
+    </section>
+
+    <!-- 01 港 -->
+    <section class="chapter section-light" id="harbour">
+      <div class="chapter-head reveal">
+        <span class="chapter-no">01</span>
+        <div>
+          <p class="kicker">THE EMPORIUM</p>
+          <h2>刺桐：潮水托起的<br>世界港</h2>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="prose reveal">
+          <p class="dropcap">唐五代以来，泉州城南的晋江入海口渐成“番舶辐辏”之地。北宋元祐二年（1087），宋廷应陈偁之请，在泉州设置福建市舶司，泉州自此成为法定开放的海外贸易口岸。南宋偏安东南，泉州市舶之利日盛；至元代，1277 年首先在泉州设市舶司，通商范围扩展至更广阔的海域。</p>
+          <p>《马可·波罗行纪》与伊本·白图泰《游记》都记下了这座港城的繁盛，学界对二人是否亲历泉州仍有讨论；但“刺桐（Zayton）”之名，早已随商旅与海图远播。2021 年，“泉州：宋元中国的世界海洋商贸中心”列入《世界遗产名录》，22 处遗产点把码头、桥梁、窑址、宗教建筑与城市肌理连成一部可以行走的海洋史。</p>
+          <blockquote>“云山百越路，市井十洲人。”<cite>——唐诗所记泉州蕃商云集之景</cite></blockquote>
+        </div>
+        <figure class="figure reveal">
+          <img src="{{ASSET:office}}" alt="暮色中的泉州市舶司门前与往来的蕃商" loading="lazy">
+          <figcaption><span>市舶司前</span>蕃商、官员与市井行人擦肩而过，刺桐绸、香料与瓷器在门前完成交易。</figcaption>
+        </figure>
+      </div>
+      <ol class="timeline reveal">
+        <li><b>1087</b><span>北宋元祐二年，设福建市舶司于泉州。</span></li>
+        <li><b>1174</b><span>九日山首方祈风石刻；此后十方石刻延续至 1266 年。</span></li>
+        <li><b>1196 / 1211 / 1230</b><span>天后宫、顺济桥、德济门相继兴建，城南港市成形。</span></li>
+        <li><b>1277</b><span>元朝首先在泉州设市舶司，刺桐港进入鼎盛。</span></li>
+        <li><b>1472</b><span>市舶司迁往福州（一作 1474），泉州降为地方港口。</span></li>
+        <li><b>2021</b><span>“泉州：宋元中国的世界海洋商贸中心”列入《世界遗产名录》。</span></li>
+      </ol>
+    </section>
+
+    <!-- 02 舶 -->
+    <section class="chapter section-dark" id="junk">
+      <div class="chapter-head reveal">
+        <span class="chapter-no">02</span>
+        <div>
+          <p class="kicker">THE OCEAN JUNK</p>
+          <h2>泉舶：一艘宋元海舟的<br>骨架与帆影</h2>
+        </div>
+      </div>
+      <div class="wide-figure reveal">
+        <img src="{{ASSET:ship}}" alt="夕阳下三桅泉舶的剪影" loading="lazy">
+        <figcaption><span>「顺风」号三桅泉舶</span>主帆“泉”、前帆“顺风”，船艉高起，舷侧饰以彩绘船眼。</figcaption>
+      </div>
+      <div class="junk-grid">
+        <div class="prose light reveal">
+          <p class="dropcap">一九七四年，泉州后渚港出土一艘南宋海船。船体残长 24.2 米、宽 9.15 米，12 道隔舱板将船舱分为 13 舱；底板二重、舷侧三重，主龙骨残长 12.4 米。研究者推算其复原尺度约 34 × 11 × 4 米，载重约 200 吨。出土时，舱内还留有约 4700 斤香料及木牌签、陶瓷器等遗物。</p>
+          <p>“福船”之名始见于明嘉靖年间，宋元文献多称“泉舶”“海舟”。后渚宋船的帆、桅、舵均未保存下来，因此本场景中的三桅硬帆、平衡舵与高艉楼，是参照宋元海舟记载与后世福船特征所作的艺术复原，而非水下考古的实测结果。船板之间以麻丝、石灰、桐油捣成的“艌料”捻缝，是宋元海舟能够远航的重要工艺。</p>
+        </div>
+        <div class="spec-list reveal">
+          <div class="spec"><span>残长</span><b>24.2 m</b><small>1974 年后渚港出土</small></div>
+          <div class="spec"><span>船宽</span><b>9.15 m</b><small>底板二重 · 舷侧三重</small></div>
+          <div class="spec"><span>舱室</span><b>13 舱</b><small>12 道水密隔舱板</small></div>
+          <div class="spec"><span>复原载重</span><b>≈ 200 t</b><small>学界推算，诸说不一</small></div>
+          <div class="spec"><span>出水香料</span><b>约 4700 斤</b><small>乳香、沉香、胡椒等</small></div>
+          <div class="spec"><span>场景主船</span><b>44 m</b><small>艺术复原 · 三桅硬帆</small></div>
+        </div>
+      </div>
+      <div class="three-cards">
+        <article class="card reveal"><span class="card-no">A</span><h3>水密隔舱</h3><p>以隔舱板把船舱分段，一舱破损而余舱仍可提供浮力；后渚宋船 12 道隔舱板分出 13 舱，是宋元造船最具代表性的技术之一。</p></article>
+        <article class="card reveal"><span class="card-no">B</span><h3>多重船板</h3><p>底板二重、舷侧三重，以桐油灰艌缝、铁钉加固。多层次的船壳让海舟在风浪与触礁中更有韧性。</p></article>
+        <article class="card reveal"><span class="card-no">C</span><h3>硬帆与平衡舵</h3><p>横向竹桅撑起硬帆，帆面可分段升降。后渚宋船舵未存，场景中的升降平衡舵与三桅布局属于合理推演。</p></article>
+      </div>
+    </section>
+
+    <!-- 03 城 -->
+    <section class="chapter section-light" id="city">
+      <div class="chapter-head reveal">
+        <span class="chapter-no">03</span>
+        <div>
+          <p class="kicker">THE CITY &amp; THE HARBOUR</p>
+          <h2>城与塔：港口背后的<br>城市肌理</h2>
+        </div>
+      </div>
+      <div class="city-feature">
+        <figure class="figure reveal">
+          <img src="{{ASSET:aerial}}" alt="从高处俯瞰刺桐城与泉州港" loading="lazy">
+          <figcaption><span>刺桐远眺</span>红砖白石、燕尾脊与双塔勾勒出港城天际线；远山与海雾把城市与海湾连成一体。</figcaption>
+        </figure>
+        <div class="city-notes">
+          <article class="note reveal"><h3><i></i>开元寺东西塔</h3><p>南宋所建的石塔，是泉州古城最醒目的天际线。东塔镇国塔、西塔仁寿塔分立开元寺两侧，历经地震与风雨至今仍立。</p></article>
+          <article class="note reveal"><h3><i></i>德济门与刺桐城</h3><p>1230 年建的德济门是泉州城南门，也是从港区进入城区的门户。城垣、城门与街市构成了港口与腹地之间的秩序。</p></article>
+          <article class="note reveal"><h3><i></i>清净寺与蕃坊</h3><p>1009 年始建的清净寺位于城南蕃商聚居区，1310 年重修。阿拉伯、波斯等地的穆斯林商人在这里生活、经商，留下大量伊斯兰教石刻。</p></article>
+          <article class="note reveal"><h3><i></i>石塔航标</h3><p>万寿塔（姑嫂塔）与六胜塔分别扼守泉州湾南北航道，是古代商船进出港的重要航标。本场景为构图需要，将它们压缩到了港湾两侧的山岬上。</p></article>
+          <article class="note reveal"><h3><i></i>桥与码头</h3><p>洛阳桥（1053—1059）、安平桥（1138—1152）、顺济桥（1211）与文兴、美山码头共同构成海陆转运网络，把内陆窑场与港口连在一起。</p></article>
+        </div>
+      </div>
+      <div class="duo-figures">
+        <figure class="figure reveal">
+          <img src="{{ASSET:quay}}" alt="后渚码头市集与灯笼" loading="lazy">
+          <figcaption><span>后渚市集</span>灯笼、货栈与摊棚在暮色中次第亮起，香料、瓷器与丝绸等待装船。</figcaption>
+        </figure>
+        <figure class="figure reveal">
+          <img src="{{ASSET:sunset}}" alt="暮色中的两艘泉舶" loading="lazy">
+          <figcaption><span>双舟暮色</span>近泊的货舶与出海的大船在落日余晖中交换货声与潮声。</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 04 复原 -->
+    <section class="chapter section-paper" id="reconstruction">
+      <div class="chapter-head reveal">
+        <span class="chapter-no">04</span>
+        <div>
+          <p class="kicker">BEHIND THE SCENES</p>
+          <h2>数字刺桐：把一座港<br>搬进浏览器</h2>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat reveal"><b>1,453,613</b><span>Blender 工程三角面</span></div>
+        <div class="stat reveal"><b>{{STAT_OBJS}}</b><span>场景对象总数</span></div>
+        <div class="stat reveal"><b>120+</b><span>程序化 PBR 贴图</span></div>
+        <div class="stat reveal"><b>6</b><span>电影静帧机位 · 1920×1080</span></div>
+      </div>
+      <div class="method-grid">
+        <article class="method reveal"><span>01 / 建模</span><h3>程序化资产</h3><p>福船、市舶司、城门、双塔、桥梁、街市与百工人物，全部在 Blender 5.2 中由 Python 脚本生成：从船壳放样、燕尾脊曲面到每一枚灯笼与绳结，细节随镜头远近分级。</p></article>
+        <article class="method reveal"><span>02 / 材质</span><h3>为旧物造纹理</h3><p>船木、花岗岩、红砖、灰瓦、帆布、青瓷与铁件，均由 numpy 与 Pillow 程序化生成基础色、粗糙度与法线贴图；没有下载现成模型或商业贴图。所有图像资产均为本项目制作。</p></article>
+        <article class="method reveal"><span>03 / 光影</span><h3>一个黄昏的潮汐</h3><p>主光来自西北偏西的落日：暖色侧逆光、体积雾、船灯与窗火互补。最终静帧用 Cycles 渲染并作胶片化调色；网页内则以 Meshopt 压缩的 GLB 与 Three.js 实时重建同一场景。</p></article>
+        <article class="method reveal"><span>04 / 重构</span><h3>为屏幕重新编排</h3><p>3D 游览提供六处机位：港湾全景、市舶司前、后渚市集、海舟桅樯、刺桐远眺与双舟暮色。可自由环视、缩放，亦可开启自动巡游，或点击画面标注阅读背后的历史。</p></article>
+      </div>
+      <aside class="disclaimer reveal">
+        <h3>艺术复原说明</h3>
+        <div class="disclaimer-cols">
+          <p><b>史实依据</b>　1087 年设市舶司、1277 年元代重设、后渚宋船的尺度与 13 舱结构、开元寺东西塔、德济门、清净寺、万寿塔与六胜塔、九日山祈风石刻等，依据公开史料与文博机构资料。</p>
+          <p><b>艺术想象</b>　后渚宋船的帆、桅、舵未存；画面中的三桅硬帆、平衡舵、船艉装饰、人物服饰与族群外貌、货物包装与摆放、灯火与雾气均为合理想象。为构图需要，部分地标的位置与间距做了压缩与重排。</p>
+          <p><b>非考古测绘</b>　本场景是面向公众的数字艺术复原，不用于考古测绘、建筑复原设计或历史地理定量研究。考古与历史问题请以原始报告及文博机构发布为准。</p>
+        </div>
+      </aside>
+    </section>
+
+    <!-- 05 STILLS -->
+    <section class="chapter section-dark" id="stills">
+      <div class="chapter-head reveal">
+        <span class="chapter-no">05</span>
+        <div>
+          <p class="kicker">CINEMATIC STILLS</p>
+          <h2>影像：刺桐港的<br>六个瞬间</h2>
+        </div>
+      </div>
+      <div class="stills-grid">
+        <button class="still reveal wide" data-lightbox="hero" data-caption="潮起刺桐。暮色中的后渚码头，三桅泉舶与刺桐城隔水相望。">
+          <img src="{{ASSET:hero}}" alt="潮起刺桐——暮色中的泉州港全景" loading="lazy">
+          <span class="still-meta"><i>01</i><b>潮起刺桐</b><em>HARBOUR AT DUSK</em></span>
+        </button>
+        <button class="still reveal" data-lightbox="office" data-caption="市舶司前。官员、蕃商与行人在告示牌下交汇。">
+          <img src="{{ASSET:office}}" alt="市舶司门前" loading="lazy">
+          <span class="still-meta"><i>02</i><b>市舶司前</b><em>THE TRADE OFFICE</em></span>
+        </button>
+        <button class="still reveal" data-lightbox="quay" data-caption="后渚市集。灯笼初上，摊棚与货栈沿着石板路铺开。">
+          <img src="{{ASSET:quay}}" alt="后渚市集" loading="lazy">
+          <span class="still-meta"><i>03</i><b>后渚市集</b><em>MARKET ON THE QUAY</em></span>
+        </button>
+        <button class="still reveal" data-lightbox="ship" data-caption="海舟剪影。三桅硬帆与桅灯映在落日之中。">
+          <img src="{{ASSET:ship}}" alt="夕阳下的泉舶剪影" loading="lazy">
+          <span class="still-meta"><i>04</i><b>海舟剪影</b><em>SAILS AGAINST THE SUN</em></span>
+        </button>
+        <button class="still reveal" data-lightbox="aerial" data-caption="刺桐远眺。双塔、城门与港城屋脊在薄雾中展开。">
+          <img src="{{ASSET:aerial}}" alt="俯瞰刺桐城与港口" loading="lazy">
+          <span class="still-meta"><i>05</i><b>刺桐远眺</b><em>ZAYTON FROM ABOVE</em></span>
+        </button>
+        <button class="still wide full reveal" data-lightbox="sunset" data-caption="双舟暮色。出海的货舶与近岸的灯火在落日中相接。">
+          <img src="{{ASSET:sunset}}" alt="暮色中的两艘泉舶" loading="lazy">
+          <span class="still-meta"><i>06</i><b>双舟暮色</b><em>TWO JUNKS AT DUSK</em></span>
+        </button>
+      </div>
+      <div class="stills-cta reveal">
+        <p>所见即所得：进入 3D 港湾，在同一片海面上自由环视。</p>
+        <button class="btn primary" data-enter-tour="0"><span>进入沉浸式港湾</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </section>
+
+    <!-- SOURCES / FOOTER -->
+    <footer class="site-footer">
+      <div class="footer-grid">
+        <div class="footer-brand reveal">
+          <span class="seal">刺<br>桐</span>
+          <div><b>刺桐潮生</b><small>TIDES OF ZAYTON · 宋元泉州港数字复原</small></div>
+        </div>
+        <div class="footer-col reveal">
+          <h4>史实与资料</h4>
+          <ul>
+            <li><a href="https://whc.unesco.org/en/list/1561" target="_blank" rel="noopener">UNESCO · Quanzhou: Emporium of the World in Song-Yuan China</a></li>
+            <li><a href="https://www.quanzhou.gov.cn/gastronomy/ch/qzgk/syzc/202412/t20241222_3120611.htm" target="_blank" rel="noopener">泉州市人民政府 · 跟着“Zayton 地图”穿越回 10—14 世纪</a></li>
+            <li><a href="http://www.qzhjg.cn/html/kpzp/20200907/893.html" target="_blank" rel="noopener">泉州海外交通史博物馆 · 宋代远航船是这样炼成的</a></li>
+            <li><a href="https://jtyst.fujian.gov.cn/fjgh/ghzxxxgk/ghzxywdt/202606/t20260615_7162872.html" target="_blank" rel="noopener">福建省港航事业发展中心 · 泉州市舶司：千年前的“海洋管家”</a></li>
+            <li><a href="http://paper.people.com.cn/rmrbwap/html/2023-10/22/nw.D110000renmrb_20231022_2-07.htm" target="_blank" rel="noopener">人民日报 · 丝路帆远“福”满航</a></li>
+            <li><a href="https://fujian.gov.cn/zwgk/ztzl/sxzygwzxsgzx/flsxkmh/202310/t20231012_6271639.htm" target="_blank" rel="noopener">福建省人民政府 · 泉州：与海交鸣 世遗铿锵</a></li>
+          </ul>
+        </div>
+        <div class="footer-col reveal">
+          <h4>制作</h4>
+          <p>场景、贴图、渲染与网页：以 Blender 5.2 LTS 与 Python 程序化生成；实时 3D 游览使用 Three.js，模型以 Meshopt 压缩后内嵌于本文件。</p>
+          <p class="footer-note">本页为数字艺术创作。历史数据来自公开资料，艺术复原部分已在文中标明。如需用于教学、展览或二次创作，请保留出处并区分史实与想象。</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 刺桐潮生 · ZAYTON DIGITAL HARBOUR</span>
+        <span>非考古测绘复原 · 史实与艺术想象已分别说明</span>
+      </div>
+    </footer>
+  </main>
+</div>
+
+<!-- ============================ LIGHTBOX ============================ -->
+<div id="lightbox" class="lightbox" hidden>
+  <button class="lb-close" id="lbClose" aria-label="关闭">×</button>
+  <figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure>
+</div>
+
+<!-- ============================ TOUR ============================ -->
+<section id="tour" class="tour" aria-hidden="true">
+  <div id="canvasHost" class="canvas-host"></div>
+  <div class="tour-vignette"></div>
+  <div class="tour-grain"></div>
+
+  <header class="tour-top">
+    <div class="tour-brand">
+      <span class="seal small">刺<br>桐</span>
+      <div><b>刺桐潮生</b><small>ZAYTON · INTERACTIVE HARBOUR</small></div>
+    </div>
+    <div class="tour-tools">
+      <button class="tool active" id="btnMarkers" type="button" aria-pressed="true">标注</button>
+      <button class="tool" id="btnSound" type="button" aria-pressed="false">声景</button>
+      <button class="tool" id="btnFull" type="button">全屏</button>
+      <button class="tool" id="btnLeave" type="button">返回港口志</button>
+    </div>
+  </header>
+
+  <nav class="tour-stops" id="tourStops" aria-label="游览机位"></nav>
+
+  <div class="tour-bottom">
+    <div class="stop-copy">
+      <div class="stop-index" id="stopIndex">01 / 06</div>
+      <h2 id="stopTitle">潮起刺桐</h2>
+      <p id="stopText"></p>
+    </div>
+    <div class="stop-controls">
+      <button class="tool" id="btnAuto" type="button" aria-pressed="false">自动巡游</button>
+      <button class="tool" id="btnReset" type="button">重置视角</button>
+    </div>
+  </div>
+
+  <div class="tour-hint" id="tourHint">拖动环视 <i>·</i> 滚轮缩放 <i>·</i> 右键平移 <i>·</i> 点击标注阅读故事</div>
+
+  <div id="markers" class="markers" aria-live="off"></div>
+
+  <aside id="hotspotCard" class="hotspot-card" hidden>
+    <button class="card-close" id="hotspotClose" type="button" aria-label="关闭">×</button>
+    <span class="hotspot-tag" id="hotspotTag"></span>
+    <h3 id="hotspotTitle"></h3>
+    <p id="hotspotText"></p>
+    <p class="hotspot-note" id="hotspotNote"></p>
+  </aside>
+
+  <div class="tour-loading" id="tourLoading">
+    <div class="loader-inner">
+      <span class="seal">刺<br>桐</span>
+      <p class="loader-kicker">ZAYTON · 1277</p>
+      <h3>潮声渐起</h3>
+      <p class="loader-tip" id="loaderTip">正在唤醒港湾……</p>
+      <div class="loader-bar"><i id="loaderBar"></i></div>
+      <small id="loaderPct">0%</small>
+      <button class="btn ghost small" id="loaderEnter" hidden>直接进入（简化画质）</button>
+    </div>
+  </div>
+</section>
+
+<!-- ASSETS -->
+<script>/*__ASSETS__*/</script>
+<script>/*__GLB__*/</script>
+<script>/*__APP__*/</script>
+</body>
+</html>

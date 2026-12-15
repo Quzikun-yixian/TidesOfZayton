@@ -1,0 +1,10 @@
+﻿node_modules/
+__pycache__/
+*.pyc
+*.blend1
+textures/
+work/
+web/
+renders/raw/
+web_src/dev.html
+web_src/zayton_harbor_opt.glb
