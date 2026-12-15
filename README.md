@@ -8,6 +8,12 @@
 
 如果网络较慢，也可以下载仓库中的 [`offline.html`](offline.html)（约 30 MB，全部资源内嵌），双击离线打开。
 
+### [🎬 30 秒风景短片](video/TidesOfZayton_30s.mp4)
+
+<a href="video/TidesOfZayton_30s.mp4"><img src="video/poster.jpg" width="720" alt="30 秒风景短片海报"></a>
+
+30.0 秒 · 1080p / 30 fps · H.264 + AAC；只有片头题字，没有旁白、字幕或科普讲解。
+
 ![潮起刺桐](renders/01_hero_tides_of_zayton.jpg)
 
 ![3D 游览界面](docs/tour-preview.jpg)
@@ -22,6 +28,7 @@
 - **可走入的 3D 港湾**：六个导览机位（潮起刺桐、市舶司前、后渚市集、海舟桅樯、刺桐远眺、双舟暮色）；可拖动环视、缩放、平移，可开启自动巡游；画面中有 7 个可点击的历史标注和可开关的合成声景（潮声、风、海鸥、船板吱呀、钟声）。
 - **在线入口**：根目录 `index.html` 是轻量页面，按需加载 `web_src/` 中的画面资源与 `model/` 中的 GLB，在 GitHub Pages 上首次显示更快。
 - **单文件离线网页**：`offline.html` 将模型、贴图、天空、六张静帧、CSS 与 JS 全部内嵌，约 30 MB，无需服务器、无外部网络请求。
+- **30 秒风景短片**：六个机位缓慢推进的纯风景短片，片头仅有标题，无旁白、无字幕讲解；声轨为合成的海风、潮水、海鸥与钟声。
 - **完整可复现的 Blender 工程与源码**：全部模型与贴图均为程序化生成，未下载外部模型或贴图。
 
 建议使用较新的 Microsoft Edge / Google Chrome，并启用 WebGL 2 与硬件加速。首次进入 3D 港湾需加载约 19 MB 的压缩模型，在本机（Intel Core Ultra 5 125H / Intel Arc 核显）实测约 3 秒进入、1440×900 下约 60 fps。手机端会自动启用低画质模式，可用 `?low=1` 强制低画质。
@@ -62,6 +69,7 @@
 | Web GLB | 约 19 MB（Meshopt 压缩；Web LOD 简化前约 70 万三角面，原始 39 MB） |
 | 在线入口 `index.html` | 约 0.8 MB HTML；按需加载外部资源与 GLB |
 | 单文件离线 `offline.html` | 约 30 MB（全部内嵌，无外部请求） |
+| 30 秒短片 | 1080p / 30 fps，H.264 + AAC，约 40 MB |
 
 ## 四、仓库结构
 
@@ -72,6 +80,10 @@
 ├─ .nojekyll
 ├─ renders/                           # 六张 1920×1080 成片 + 联系表
 ├─ docs/tour-preview.jpg              # 3D 游览界面截图
+├─ video/
+│  ├─ TidesOfZayton_30s.mp4           # 30 秒风景短片（1080p / 30 fps）
+│  ├─ poster.jpg                      # 短片海报
+│  └─ contact_sheet.jpg               # 九宫格画面预览
 ├─ blend/
 │  └─ ZaytonHarbor_Quanzhou.blend     # 完整 Blender 工程（贴图已打包；Git LFS）
 ├─ model/
@@ -124,6 +136,20 @@ node web_tools\node_modules\esbuild\bin\esbuild web_src\app.js --bundle --format
 python scripts\build_html.py --online --out index.html --asset-prefix web_src/ --glb-url model/zayton_harbor.glb
 # 5b) 单文件离线版
 python scripts\build_html.py --out offline.html
+```
+
+### 短片
+
+短片画面取自实时 Three.js 场景的离线逐帧渲染，声轨由 Python 合成：
+
+```powershell
+# 在仓库根目录启动本地静态服务（例如 8767 端口），然后：
+$env:NODE_PATH = (Resolve-Path web_tools\node_modules)
+$env:CAP_W = '2880'; $env:CAP_H = '1620'
+node web_tools\capture_cinematic.mjs capture http://127.0.0.1:8767/index.html
+python scripts\make_video_audio.py
+python scripts\make_video_title.py
+python scripts\compose_video.py --out video\TidesOfZayton_30s.mp4
 ```
 
 核心脚本：
