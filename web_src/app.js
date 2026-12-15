@@ -440,7 +440,7 @@ async function getGlbBuffer() {
     }
     return bytes.buffer;
   }
-  const res = await fetch('zayton_harbor_opt.glb');
+  const res = await fetch(window.__ZAYTON_GLB_URL__ || 'zayton_harbor_opt.glb');
   if (!res.ok) throw new Error('模型文件加载失败');
   return await res.arrayBuffer();
 }
