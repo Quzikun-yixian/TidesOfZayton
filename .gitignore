@@ -8,3 +8,4 @@ web/
 renders/raw/
 web_src/dev.html
 web_src/zayton_harbor_opt.glb
+web_src/zayton_harbor_lite.glb

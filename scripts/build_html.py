@@ -27,7 +27,9 @@ def read(p: Path) -> str:
 
 
 def build(dev: bool, outfile: Path, online: bool = False,
-          asset_prefix: str = "web_src/", glb_url: str = "model/zayton_harbor.glb"):
+          asset_prefix: str = "web_src/", glb_url: str = "model/zayton_harbor.glb",
+          glb_cdn: str = "", glb_raw: str = "", offline_url: str = "offline.html",
+          glb_size: int = 0):
     tpl = read(WEB / "template.html")
     css = read(WEB / "style.css")
     js = read(WEB / "app.bundle.js")
@@ -72,7 +74,23 @@ def build(dev: bool, outfile: Path, online: bool = False,
         glb_js = "/* dev: GLB loaded from zayton_harbor_opt.glb */"
         app_tag = '<script src="app.bundle.js" defer></script>'
     elif online:
-        glb_js = "window.__ZAYTON_GLB_URL__ = " + json.dumps(glb_url, ensure_ascii=False) + ";"
+        rel = glb_url.lstrip("/")
+        cdn = glb_cdn or f"https://cdn.jsdelivr.net/gh/Quzikun-yixian/TidesOfZayton@main/{rel}"
+        raw = glb_raw or f"https://raw.githubusercontent.com/Quzikun-yixian/TidesOfZayton/main/{rel}"
+        size = glb_size
+        if not size:
+            for candidate in (ROOT / glb_url, WEB / Path(glb_url).name, WEB / "zayton_harbor_opt.glb"):
+                if candidate.exists():
+                    size = candidate.stat().st_size
+                    break
+        sources = [
+            {"url": cdn, "label": "CDN 加速", "size": size},
+            {"url": glb_url, "label": "GitHub Pages", "size": size},
+            {"url": raw, "label": "GitHub Raw", "size": size},
+        ]
+        glb_js = "window.__ZAYTON_GLB_SOURCES__ = " + json.dumps(sources, ensure_ascii=False) + ";"
+        if offline_url:
+            glb_js += "\nwindow.__ZAYTON_OFFLINE_URL__ = " + json.dumps(offline_url, ensure_ascii=False) + ";"
         app_tag = "<script>" + js + "</script>"
     else:
         glb_path = WEB / "zayton_harbor_opt.glb"
@@ -95,10 +113,16 @@ def main():
     ap.add_argument("--online", action="store_true", help="external relative assets + fetchable GLB")
     ap.add_argument("--asset-prefix", default="web_src/")
     ap.add_argument("--glb-url", default="model/zayton_harbor.glb")
+    ap.add_argument("--glb-cdn", default="")
+    ap.add_argument("--glb-raw", default="")
+    ap.add_argument("--offline-url", default="offline.html")
+    ap.add_argument("--glb-size", type=int, default=0)
     ap.add_argument("--out", default=str(WEB / "dev.html"))
     args = ap.parse_args()
     build(args.dev, Path(args.out), online=args.online,
-          asset_prefix=args.asset_prefix, glb_url=args.glb_url)
+          asset_prefix=args.asset_prefix, glb_url=args.glb_url,
+          glb_cdn=args.glb_cdn, glb_raw=args.glb_raw, offline_url=args.offline_url,
+          glb_size=args.glb_size)
 
 
 if __name__ == "__main__":

@@ -428,8 +428,145 @@ function loadTexture(url) {
   });
 }
 
+function mb(bytes) {
+  return (bytes / 1048576).toFixed(1);
+}
+
+function reportLoaderDownload(states) {
+  if (!loaderNote) return;
+  const estimate = 19.5 * 1024 * 1024;
+  let leader = null;
+  for (const st of states) {
+    if (!st.started || st.failed) continue;
+    const total = st.total || estimate;
+    const ratio = Math.min(1, st.received / total);
+    if (!leader || ratio > leader.ratio) leader = { st, total, ratio };
+  }
+  if (!leader) return;
+  loaderNote.hidden = false;
+  const pct = Math.min(100, Math.floor(leader.ratio * 100));
+  loaderNote.textContent = leader.st.total
+    ? `模型加载 ${pct}% · ${mb(leader.st.received)} / ${mb(leader.total)} MB · ${leader.st.label}`
+    : `模型加载 · 已接收 ${mb(leader.st.received)} MB · ${leader.st.label}`;
+  setLoaderProgress(Math.max(loaderProgress, 12 + leader.ratio * 72));
+}
+
+async function fetchGlbSourceStream(source, signal, onProgress) {
+  const res = await fetch(source.url, { signal });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const headerTotal = Number(res.headers.get('content-length')) || 0;
+  const total = Number(source.size) || headerTotal;
+  if (!res.body || typeof res.body.getReader !== 'function') {
+    const buf = await res.arrayBuffer();
+    onProgress(buf.byteLength, total || buf.byteLength);
+    return buf;
+  }
+  const reader = res.body.getReader();
+  const chunks = [];
+  let received = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    received += value.length;
+    onProgress(received, total);
+  }
+  const out = new Uint8Array(received);
+  let offset = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, offset);
+    offset += chunk.length;
+  }
+  return out.buffer;
+}
+
+function loadGlbRace(sources) {
+  return new Promise((resolve, reject) => {
+    const states = sources.map((source, index) => ({
+      index, source, label: source.label || `线路 ${index + 1}`,
+      started: false, failed: false, received: 0,
+      total: Number(source.size) || 0, controller: null, stallTimer: null,
+    }));
+    const fallbackTimers = [];
+    let overallTimer = null;
+    let settled = false;
+
+    const cleanup = () => {
+      fallbackTimers.forEach(clearTimeout);
+      clearTimeout(overallTimer);
+      states.forEach(st => {
+        clearTimeout(st.stallTimer);
+        if (st.controller) {
+          try { st.controller.abort(); } catch (e) { /* already settled */ }
+        }
+      });
+    };
+    const finish = (buffer) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      setLoaderProgress(Math.max(loaderProgress, 86));
+      setLoaderNote('模型加载完成，正在布置港口…');
+      resolve(buffer);
+    };
+    const fail = (err) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(err);
+    };
+    const armStall = (st) => {
+      clearTimeout(st.stallTimer);
+      st.stallTimer = setTimeout(() => {
+        if (settled || st.failed) return;
+        try { st.controller.abort(); } catch (e) { /* ignore */ }
+      }, 12000);
+    };
+    const startSource = (st) => {
+      if (settled || st.started) return;
+      st.started = true;
+      st.controller = new AbortController();
+      armStall(st);
+      fetchGlbSourceStream(st.source, st.controller.signal, (received, total) => {
+        if (settled || st.failed) return;
+        st.received = received;
+        if (total) st.total = total;
+        armStall(st);
+        reportLoaderDownload(states);
+      }).then(buffer => finish(buffer)).catch(err => {
+        if (settled) return;
+        clearTimeout(st.stallTimer);
+        st.failed = true;
+        console.warn('[zayton] model source failed:', st.source.url, err && err.message);
+        const pending = states.find(s => !s.started);
+        if (pending) {
+          startSource(pending);
+          return;
+        }
+        if (states.every(s => s.failed)) {
+          fail(new Error('模型文件下载失败。请检查网络后重试，或使用离线单文件版。'
+            + (err && err.message ? `（${err.message}）` : '')));
+        }
+      });
+    };
+
+    setLoaderNote('正在连接模型，自动选择最快线路…');
+    startSource(states[0]);
+    for (let i = 1; i < states.length; i++) {
+      fallbackTimers.push(setTimeout(() => {
+        if (!settled && !states[i].started) startSource(states[i]);
+      }, 2200 * i));
+    }
+    overallTimer = setTimeout(() => {
+      fail(new Error('模型下载超时。请检查网络后重试，或使用离线单文件版。'));
+    }, 60000);
+  });
+}
+
 async function getGlbBuffer() {
   if (window.__ZAYTON_GLB_B64__) {
+    setLoaderNote('模型已内嵌，正在展开…');
+    setLoaderProgress(Math.max(loaderProgress, 18));
     const b64 = window.__ZAYTON_GLB_B64__;
     const bin = atob(b64);
     const len = bin.length;
@@ -438,11 +575,17 @@ async function getGlbBuffer() {
       const end = Math.min(i + 8192, len);
       for (let j = i; j < end; j++) bytes[j] = bin.charCodeAt(j);
     }
+    setLoaderProgress(Math.max(loaderProgress, 86));
+    setLoaderNote('模型已展开，正在布置港口…');
     return bytes.buffer;
   }
-  const res = await fetch(window.__ZAYTON_GLB_URL__ || 'zayton_harbor_opt.glb');
-  if (!res.ok) throw new Error('模型文件加载失败');
-  return await res.arrayBuffer();
+  const configured = Array.isArray(window.__ZAYTON_GLB_SOURCES__)
+    ? window.__ZAYTON_GLB_SOURCES__.filter(s => s && s.url)
+    : [];
+  const sources = configured.length
+    ? configured
+    : [{ url: window.__ZAYTON_GLB_URL__ || 'zayton_harbor_opt.glb', label: '模型文件' }];
+  return await loadGlbRace(sources);
 }
 
 function configureMaterial(mat) {
@@ -546,6 +689,7 @@ function addSmokeSprites(scene, lowPower) {
 
 async function initThree(stopIndex) {
   const host = $('#canvasHost');
+  host.replaceChildren();
   const lowPower = state.lowPower;
   const T0 = performance.now();
   const marks = {};
@@ -940,7 +1084,12 @@ const loadingEl = $('#tourLoading');
 const loaderBar = $('#loaderBar');
 const loaderPct = $('#loaderPct');
 const loaderTip = $('#loaderTip');
+const loaderNote = $('#loaderNote');
+const loaderHelp = $('#loaderHelp');
 const loaderEnter = $('#loaderEnter');
+let loaderProgress = 0;
+let loaderTimer = null;
+let loaderSlowTimer = null;
 
 function buildStopNav() {
   STOPS.forEach((s, i) => {
@@ -1104,45 +1253,100 @@ function hideTourHint() {
   if (hint && !hint.classList.contains('hide')) hint.classList.add('hide');
 }
 
+function setLoaderProgress(pct) {
+  loaderProgress = clamp(pct, 0, 100);
+  loaderBar.style.width = loaderProgress.toFixed(1) + '%';
+  loaderPct.textContent = Math.floor(loaderProgress) + '%';
+}
+
+function setLoaderNote(text) {
+  if (!loaderNote) return;
+  if (text) {
+    loaderNote.hidden = false;
+    loaderNote.textContent = text;
+  } else {
+    loaderNote.hidden = true;
+    loaderNote.textContent = '';
+  }
+}
+
+function showLoaderHelp() {
+  if (!loaderHelp || loadingEl.classList.contains('done')) return;
+  const offline = window.__ZAYTON_OFFLINE_URL__;
+  loaderHelp.hidden = false;
+  loaderHelp.textContent = '';
+  loaderHelp.appendChild(document.createTextNode('加载时间较长。若网络较慢，'));
+  if (offline) {
+    const a = document.createElement('a');
+    a.href = offline;
+    a.textContent = '改用离线单文件版';
+    loaderHelp.appendChild(a);
+    loaderHelp.appendChild(document.createTextNode('，或继续等待模型下载。'));
+  } else {
+    loaderHelp.appendChild(document.createTextNode('请稍候，或返回后重新进入。'));
+  }
+}
+
 function resetLoader() {
+  clearInterval(loaderTimer);
+  clearTimeout(loaderSlowTimer);
   loadingEl.classList.remove('done');
+  loaderProgress = 0;
   loaderBar.style.width = '0%';
   loaderPct.textContent = '0%';
-  loaderTip.textContent = LOADER_TIPS[Math.floor(Math.random() * LOADER_TIPS.length)];
+  loaderTip.textContent = '正在唤醒港湾……';
+  if (loaderNote) {
+    loaderNote.hidden = true;
+    loaderNote.textContent = '';
+  }
+  if (loaderHelp) {
+    loaderHelp.hidden = true;
+    loaderHelp.textContent = '';
+  }
   loaderEnter.hidden = true;
+  loaderEnter.onclick = null;
   const old = $('.webgl-error', loadingEl);
   if (old) old.remove();
 }
 
-const loaderTexts = ['正在唤醒港湾', '铺开潮水与晚霞', '点亮码头与街市', '让风帆鼓满海风', '布置一场刺桐的黄昏'];
-let loaderTimer = null;
 function startLoaderTheatre() {
   resetLoader();
-  let pct = 0, step = 0;
+  setLoaderProgress(2);
+  let tipIdx = 0;
+  let lastTipAt = performance.now();
   clearInterval(loaderTimer);
   loaderTimer = setInterval(() => {
-    pct = Math.min(92, pct + Math.random() * 7 + 2);
-    loaderBar.style.width = pct.toFixed(1) + '%';
-    loaderPct.textContent = Math.floor(pct) + '%';
-    const nextStep = Math.min(loaderTexts.length - 1, Math.floor(pct / 20));
-    if (nextStep !== step) {
-      step = nextStep;
-      loaderTip.textContent = LOADER_TIPS[step % LOADER_TIPS.length];
+    // only creep while waiting for the first bytes; real download progress drives the bar
+    if (loaderProgress < 10) setLoaderProgress(loaderProgress + 0.8);
+    if (performance.now() - lastTipAt > 4200) {
+      lastTipAt = performance.now();
+      tipIdx = (tipIdx + 1) % LOADER_TIPS.length;
+      loaderTip.textContent = LOADER_TIPS[tipIdx];
     }
-  }, 420);
+  }, 480);
+  clearTimeout(loaderSlowTimer);
+  loaderSlowTimer = setTimeout(showLoaderHelp, 10000);
 }
+
 function finishLoaderTheatreSuccess() {
   clearInterval(loaderTimer);
-  loaderBar.style.width = '100%';
-  loaderPct.textContent = '100%';
+  clearTimeout(loaderSlowTimer);
+  setLoaderProgress(100);
+  setLoaderNote('');
+  if (loaderHelp) loaderHelp.hidden = true;
+  loaderEnter.hidden = true;
+  loaderEnter.onclick = null;
   setTimeout(() => loadingEl.classList.add('done'), 320);
 }
+
 function finishLoaderTheatreError(err) {
   clearInterval(loaderTimer);
+  clearTimeout(loaderSlowTimer);
   console.error(err);
-  loaderTip.textContent = '港湾暂时无法开启。请确认浏览器已启用 WebGL / 硬件加速，或使用较新的 Chrome、Edge 浏览器重试。';
+  loaderTip.textContent = '港湾暂时无法开启。请检查网络后重试，或确认浏览器已启用 WebGL / 硬件加速。';
   loaderBar.style.width = '0%';
   loaderPct.textContent = '—';
+  setLoaderNote('');
   const div = document.createElement('div');
   div.className = 'webgl-error';
   div.textContent = (err && err.message) ? String(err.message) : 'WebGL initialisation failed.';
@@ -1150,6 +1354,16 @@ function finishLoaderTheatreError(err) {
   loaderEnter.hidden = false;
   loaderEnter.textContent = '返回港口志';
   loaderEnter.onclick = () => closeTour();
+  if (window.__ZAYTON_OFFLINE_URL__ && loaderHelp) {
+    loaderHelp.hidden = false;
+    loaderHelp.textContent = '';
+    loaderHelp.appendChild(document.createTextNode('可改用'));
+    const a = document.createElement('a');
+    a.href = window.__ZAYTON_OFFLINE_URL__;
+    a.textContent = '离线单文件版';
+    loaderHelp.appendChild(a);
+    loaderHelp.appendChild(document.createTextNode('（下载到本地后双击打开）。'));
+  }
 }
 
 async function openTour(index = 0) {
